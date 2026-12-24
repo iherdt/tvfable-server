@@ -10,7 +10,7 @@ ARG TVFABLE_VERSION=""
 ARG TVFABLE_BASE_URL=""
 
 RUN set -eu; \
-    apk add --no-cache ffmpeg ca-certificates tzdata; \
+    apk add --no-cache ffmpeg ca-certificates tzdata su-exec; \
     case "${TARGETARCH:-$(uname -m)}" in \
       amd64|x86_64) package=tvfable-server-linux-x64.tar.gz ;; \
       arm64|aarch64) package=tvfable-server-linux-arm64.tar.gz ;; \
@@ -37,12 +37,25 @@ RUN set -eu; \
 ENV TVFABLE_RECORDINGS=/recordings \
     TVFABLE_PORT=8317
 
-# The server does not need root. The numbers are the user and group made above.
-USER 10001:10001
+# The server does not run as root. The container starts as root only to make sure the recordings
+# folder can be written (a folder Docker creates for a volume belongs to root), then it becomes the
+# user made above. Started with another user ("user:" in the compose file), it runs as that user.
+COPY --chmod=755 <<'EOF' /usr/local/bin/tvfable-entrypoint
+#!/bin/sh
+if [ "$(id -u)" = 0 ]; then
+  dir=${TVFABLE_RECORDINGS:-/recordings}
+  mkdir -p "$dir"
+  if ! su-exec tvfable test -w "$dir"; then
+    chown tvfable:tvfable "$dir" || echo "tvfable-server: the recordings folder $dir cannot be written" >&2
+  fi
+  exec su-exec tvfable /usr/local/bin/tvfable-server "$@"
+fi
+exec /usr/local/bin/tvfable-server "$@"
+EOF
 VOLUME /recordings
 EXPOSE 8317
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD wget -q -O /dev/null "http://127.0.0.1:${TVFABLE_PORT:-8317}/api/v1/info" || exit 1
 
-ENTRYPOINT ["/usr/local/bin/tvfable-server"]
+ENTRYPOINT ["/usr/local/bin/tvfable-entrypoint"]
