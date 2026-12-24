@@ -12,6 +12,8 @@
 #   TVFABLE_PASSWORD     password the apps must send (default: none)
 #   TVFABLE_NAME         name shown in the apps (default: the host name)
 #   TVFABLE_PORT         port (default: 8317)
+#   TVFABLE_SINGLE_FILE=1  save each finished recording as a single file (0 turns it off again)
+#   TVFABLE_COMSKIP=1    find the advert breaks of finished recordings; needs Comskip on this computer
 #   TVFABLE_VERSION      a certain version instead of the newest, for example 0.1.0
 #   TVFABLE_NO_SERVICE=1 only install the program
 #   TVFABLE_USER         Linux: the user the service runs as
@@ -185,6 +187,9 @@ fi
 [ -n "${TVFABLE_PASSWORD:-}" ] && setting TVFABLE_PASSWORD "$TVFABLE_PASSWORD"
 [ -n "${TVFABLE_NAME:-}" ] && setting TVFABLE_NAME "$TVFABLE_NAME"
 [ -n "${TVFABLE_PORT:-}" ] && setting TVFABLE_PORT "$TVFABLE_PORT"
+[ -n "${TVFABLE_SINGLE_FILE:-}" ] && setting TVFABLE_SINGLE_FILE "$TVFABLE_SINGLE_FILE"
+[ -n "${TVFABLE_COMSKIP:-}" ] && setting TVFABLE_COMSKIP "$TVFABLE_COMSKIP"
+[ -n "${TVFABLE_COMSKIP_PATH:-}" ] && setting TVFABLE_COMSKIP_PATH "$TVFABLE_COMSKIP_PATH"
 [ -n "$FFMPEG" ] && setting TVFABLE_FFMPEG "$FFMPEG"
 RECORDINGS=$(current TVFABLE_RECORDINGS)
 PORT=$(current TVFABLE_PORT); PORT=${PORT:-8317}

@@ -11,7 +11,7 @@ services:
     build:
       context: https://github.com/iherdt/tvfable-server.git#main
       # args:
-      #   TVFABLE_VERSION: "0.1.0"
+      #   TVFABLE_VERSION: "0.2.0"
     image: tvfable-server
     container_name: tvfable-server
     restart: unless-stopped
@@ -35,6 +35,10 @@ services:
       # Password the apps must send. Default: none.
       # TVFABLE_PASSWORD: "choose-a-password"
       TVFABLE_PORT: "8317"
+      # Find the advert breaks of each finished recording, so the apps can skip them.
+      # TVFABLE_COMSKIP: "1"
+      # Save each finished recording as a single file.
+      # TVFABLE_SINGLE_FILE: "1"
 
     volumes:
       # Recordings and the state file live here, outside of the container.
