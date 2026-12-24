@@ -1,0 +1,44 @@
+# TVFable Server in Docker.
+#
+#   mkdir tvfable-server && cd tvfable-server
+#   curl -fsSLO https://tvfable.app/server/docker-compose.yml
+#   docker compose up -d
+#
+# The first start builds the image (Alpine, FFmpeg and the newest TVFable Server), which takes a
+# minute. Update later with: docker compose build --pull --no-cache && docker compose up -d
+services:
+  tvfable-server:
+    build:
+      context: https://github.com/iherdt/tvfable-server.git#main
+      # args:
+      #   TVFABLE_VERSION: "0.1.0"
+    image: tvfable-server
+    container_name: tvfable-server
+    restart: unless-stopped
+
+    # Discovery needs the network of the host: the apps find the server with mDNS, and multicast
+    # does not cross the default Docker bridge network. In this mode the server listens on port
+    # 8317 of the host itself, so no "ports:" entry is needed. This works on Linux. With Docker
+    # Desktop on a Mac or on Windows, remove this line, use the "ports:" entry below and type the
+    # address of the computer into the app.
+    network_mode: host
+    # ports:
+    #   - "8317:8317"
+
+    # The server runs as user 10001. Either give it the folder
+    # (sudo chown 10001:10001 recordings) or run it as your own user:
+    # user: "1000:1000"
+
+    environment:
+      # Name shown in the apps. Default: the host name.
+      # TVFABLE_NAME: "Living room"
+      # Password the apps must send. Default: none.
+      # TVFABLE_PASSWORD: "choose-a-password"
+      TVFABLE_PORT: "8317"
+
+    volumes:
+      # Recordings and the state file live here, outside of the container.
+      - ./recordings:/recordings
+
+    # Running recordings are closed cleanly when the container stops.
+    stop_grace_period: 20s
