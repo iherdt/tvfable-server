@@ -11,7 +11,7 @@ services:
     build:
       context: https://github.com/iherdt/tvfable-server.git#main
       # args:
-      #   TVFABLE_VERSION: "0.2.4"
+      #   TVFABLE_VERSION: "0.2.5"
     image: tvfable-server
     container_name: tvfable-server
     restart: unless-stopped
