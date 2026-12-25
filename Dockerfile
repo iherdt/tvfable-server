@@ -44,32 +44,36 @@ RUN set -eu; \
     rm -f "$package" SHA256SUMS tvfable-server; \
     addgroup -S -g 10001 tvfable; \
     adduser -S -D -H -u 10001 -G tvfable tvfable; \
-    mkdir -p /recordings; \
-    chown tvfable:tvfable /recordings
+    mkdir -p /recordings /config; \
+    chown tvfable:tvfable /recordings /config; \
+    chmod 700 /config
 
 COPY --from=comskip /src/comskip /usr/local/bin/comskip
 COPY --from=comskip /src/LICENSE /usr/share/licenses/comskip/LICENSE
 
 # Settings of the container are given as TVFABLE_ variables: the health check reads the port from TVFABLE_PORT.
 ENV TVFABLE_RECORDINGS=/recordings \
+    TVFABLE_ANYWHERE_DIR=/config \
     TVFABLE_PORT=8317
 
 # The server does not run as root. The container starts as root only to make sure the recordings
-# folder can be written (a folder Docker creates for a volume belongs to root), then it becomes the
+# folder and the one for the key can be written (a folder Docker creates for a volume belongs to root), then it becomes the
 # user made above. Started with another user ("user:" in the compose file), it runs as that user.
 COPY --chmod=755 <<'EOF' /usr/local/bin/tvfable-entrypoint
 #!/bin/sh
 if [ "$(id -u)" = 0 ]; then
-  dir=${TVFABLE_RECORDINGS:-/recordings}
-  mkdir -p "$dir"
-  if ! su-exec tvfable test -w "$dir"; then
-    chown tvfable:tvfable "$dir" || echo "tvfable-server: the recordings folder $dir cannot be written" >&2
-  fi
+  for dir in "${TVFABLE_RECORDINGS:-/recordings}" "${TVFABLE_ANYWHERE_DIR:-/config}"; do
+    mkdir -p "$dir"
+    if ! su-exec tvfable test -w "$dir"; then
+      chown tvfable:tvfable "$dir" || echo "tvfable-server: the folder $dir cannot be written" >&2
+    fi
+  done
   exec su-exec tvfable /usr/local/bin/tvfable-server "$@"
 fi
 exec /usr/local/bin/tvfable-server "$@"
 EOF
-VOLUME /recordings
+# /config is for the key and the list of devices of "Connect from anywhere". Never share it.
+VOLUME /recordings /config
 EXPOSE 8317
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \

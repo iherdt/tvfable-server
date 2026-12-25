@@ -18,7 +18,8 @@ Download [TVFableServer-macos.zip](https://github.com/iherdt/tvfable-server/rele
 open it and move TVFable Server into your Applications folder. It runs on Apple silicon and Intel,
 macOS 13 or later, and lives in the menu bar: click its icon to see the recordings and to set the
 port, the recordings folder, a password and whether it starts when you log in. FFmpeg is inside,
-and so is Comskip for finding advert breaks. The app is signed and checked by Apple.
+and so is Comskip for finding advert breaks. The app is signed and checked by Apple. It installs new
+versions by itself while nothing is being recorded or watched; you can turn that off in its settings.
 
 Use either the app or the service below on one Mac, not both.
 
@@ -115,7 +116,8 @@ the address of the computer and the port 8317.
 ## Good to know
 
 - The server speaks plain HTTP and is made for your home network. Set a password, and do not open
-  its port to the internet; to reach it from outside, use a VPN into your home network.
+  its port to the internet. To reach it from outside, turn on Connect from anywhere in the settings
+  of the Mac app, or use a VPN into your home network.
 - The stream is copied as it is, without encoding it again, so recording needs little processor
   time. One hour of an HD channel takes roughly 2 to 4 GB.
 - The computer must be on from the start of a programme to its end. A recording that was

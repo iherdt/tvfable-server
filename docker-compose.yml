@@ -11,7 +11,7 @@ services:
     build:
       context: https://github.com/iherdt/tvfable-server.git#main
       # args:
-      #   TVFABLE_VERSION: "0.2.1"
+      #   TVFABLE_VERSION: "0.2.4"
     image: tvfable-server
     container_name: tvfable-server
     restart: unless-stopped
@@ -43,6 +43,12 @@ services:
     volumes:
       # Recordings and the state file live here, outside of the container.
       - ./recordings:/recordings
+      # The key and the list of devices of "Connect from anywhere". Who has them gets in: keep this
+      # apart from the recordings, and do not share it.
+      - config:/config
 
     # Running recordings are closed cleanly when the container stops.
     stop_grace_period: 20s
+
+volumes:
+  config:
